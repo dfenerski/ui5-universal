@@ -2,6 +2,7 @@
 	controllerName="ui5.universal.example.masterdetail.controller.Main"
 	displayBlock="true"
 	xmlns="sap.m"
+	xmlns:core="sap.ui.core"
 	xmlns:mvc="sap.ui.core.mvc">
 
 	<SplitApp id="splitApp">
@@ -11,6 +12,8 @@
 					<List
 						id="masterList"
 						items="{path: 'data>/employees', key: 'name'}"
+						growing="true"
+						growingThreshold="10"
 						mode="SingleSelectMaster"
 						selectionChange=".onSelectEmployee">
 						<items>
@@ -31,8 +34,19 @@
 						<Title id="detailName" text="{data>name}" level="H2" />
 						<Text id="detailRole" text="{data>role}" />
 						<Text id="detailBio" text="{data>bio}" class="sapUiSmallMarginTop" />
+						<core:HTML
+							id="detailHtmlIsland"
+							content="&lt;div class=&quot;sapUiSmallMarginTop&quot;&gt;&lt;em&gt;HTML island&lt;/em&gt;&lt;/div&gt;" />
 					</VBox>
 				</content>
+				<footer>
+					<OverflowToolbar id="detailToolbar">
+						<ToolbarSpacer id="toolbarSpacer" />
+						<Button id="actionPromote" text="Promote" />
+						<Button id="actionTransfer" text="Transfer" />
+						<Button id="actionArchive" text="Archive" />
+					</OverflowToolbar>
+				</footer>
 			</Page>
 		</detailPages>
 	</SplitApp>

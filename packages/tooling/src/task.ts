@@ -26,6 +26,8 @@ import { dirname, join } from 'node:path';
 interface PageConfig {
     page: string;
     out?: string;
+    /** Optional hash route, e.g. "#/employee/2" — one snapshot per route. */
+    hash?: string;
 }
 
 interface TaskParameters {
@@ -65,12 +67,13 @@ export default async function ({ workspace, dependencies, taskUtil, options, log
         await materialize(workspace, stagingDir, namespace);
         await materialize(dependencies, stagingDir, '');
 
-        for (const { page, out } of pages) {
+        for (const { page, out, hash } of pages) {
             const outName = out ?? page.replace(/\.html$/, '.ssr.html');
-            log?.info?.(`rendering ${page} -> ${outName}`);
+            log?.info?.(`rendering ${page}${hash ?? ''} -> ${outName}`);
             const html = await renderHydrated({
                 dir: stagingDir,
                 page,
+                hash,
                 viewport: options.configuration?.viewport
                     ? { ...options.configuration.viewport, devicePixelRatio: 1 }
                     : undefined,

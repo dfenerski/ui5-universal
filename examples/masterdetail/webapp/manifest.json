@@ -70,6 +70,11 @@
 					"pattern": "",
 					"name": "main",
 					"target": "main"
+				},
+				{
+					"pattern": "employee/{employeeIndex}",
+					"name": "employee",
+					"target": "main"
 				}
 			],
 			"targets": {
@@ -85,6 +90,8 @@
 		"models": ["data"],
 		"waitFor": ["main--masterList", "main--detailBio"],
 		"stableTicks": 3,
-		"timeoutMs": 30000
+		"timeoutMs": 30000,
+		"exclude": ["sap.ui.core.HTML"],
+		"excludeSelectors": [".sapMGrowingListTrigger"]
 	}
 }

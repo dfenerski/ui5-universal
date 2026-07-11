@@ -2,7 +2,7 @@
     "name": "ui5-universal",
     "version": "0.1.0",
     "private": true,
-    "description": "Universal (SSR + hydration) rendering for OpenUI5 — monorepo",
+    "description": "Universal (SSR + hydration) rendering for OpenUI5 \u2014 monorepo",
     "type": "module",
     "engines": {
         "node": ">=20"
@@ -13,7 +13,8 @@
         "packages/tooling",
         "packages/server",
         "packages/verifier",
-        "examples/masterdetail"
+        "examples/masterdetail",
+        "packages/bench"
     ],
     "scripts": {
         "build": "npm run build:packages && npm run build:example",
@@ -23,6 +24,7 @@
         "verify:example": "node packages/verifier/lib/cli.js --dir examples/masterdetail/dist --page index.ssr.html --expect-hydrated",
         "verify:example:csr": "node packages/verifier/lib/cli.js --dir examples/masterdetail/dist --page index.html",
         "serve:example": "node packages/server/lib/cli.js --dir examples/masterdetail/dist --page index.html --port 3000",
-        "e2e": "npm run build && npm run render:example && npm run verify:example"
+        "e2e": "npm run build && npm run render:example && npm run verify:example",
+        "bench": "node packages/bench/lib/bench.js --dir examples/masterdetail/dist"
     }
 }

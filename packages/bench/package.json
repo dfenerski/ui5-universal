@@ -1,0 +1,17 @@
+{
+    "name": "@ui5-universal/bench",
+    "version": "0.1.0",
+    "description": "Lab measurement: FCP/LCP/settled for CSR vs SSR pages under throttling",
+    "type": "module",
+    "main": "lib/bench.js",
+    "scripts": {
+        "build": "tsc -p tsconfig.json"
+    },
+    "dependencies": {
+        "playwright": "^1.48.0"
+    },
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "typescript": "^5.5.0"
+    }
+}

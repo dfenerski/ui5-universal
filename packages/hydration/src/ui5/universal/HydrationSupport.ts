@@ -52,6 +52,8 @@ interface HydrationConfig {
 	waitFor: string[];
 	stableTicks: number;
 	timeoutMs: number;
+	exclude: string[];
+	excludeSelectors: string[];
 }
 
 interface HydrationReport {
@@ -59,6 +61,7 @@ interface HydrationReport {
 	adopted: number;
 	total: number;
 	lost: string[];
+	excluded: number;
 	componentId: string;
 	containerId: string;
 }
@@ -72,7 +75,47 @@ function normalizeConfig(raw: unknown): HydrationConfig {
 		waitFor: config.waitFor ?? [],
 		stableTicks: config.stableTicks ?? 3,
 		timeoutMs: config.timeoutMs ?? 30_000,
+		exclude: config.exclude ?? [],
+		excludeSelectors: config.excludeSelectors ?? [],
 	};
+}
+
+/**
+ * Denylist for controls whose contracts are incompatible with adoption
+ * (e.g. sap.ui.core.HTML: its content lives in DOM + heap of the *server*
+ * run; the preserve contract cannot hold across heaps). Their snapshot
+ * subtrees are removed pre-adoption so they render fresh — safe fallback —
+ * and their tagged nodes leave the oracle's population.
+ */
+function applyExclusions(
+	host: HTMLElement,
+	tagged: Map<string, HTMLElement>,
+	config: HydrationConfig,
+): number {
+	let excluded = 0;
+	const strip = (node: Element): void => {
+		node.querySelectorAll("[data-ssr-id]").forEach((child) => {
+			if (tagged.delete(child.getAttribute("data-ssr-id") as string)) excluded++;
+		});
+		if (node.hasAttribute("data-ssr-id")) {
+			if (tagged.delete(node.getAttribute("data-ssr-id") as string)) excluded++;
+		}
+		node.remove();
+	};
+	// by control type — covers instances that exist before mounting; controls
+	// created lazily at render time need a selector-based exclusion instead
+	for (const type of config.exclude) {
+		for (const instance of ElementRegistry.filter((e: any) => e.isA(type)) as any[]) {
+			const node = host.querySelector(`[data-ssr-id="${instance.getId()}"]`);
+			if (node) strip(node);
+		}
+	}
+	// by CSS selector against the (still cloaked) snapshot — e.g.
+	// ".sapMGrowingListTrigger" for GrowingEnablement's churny trigger infra
+	for (const selector of config.excludeSelectors) {
+		host.querySelectorAll(selector).forEach(strip);
+	}
+	return excluded;
 }
 
 /**
@@ -226,7 +269,9 @@ async function hydrateHost(host: HTMLElement): Promise<void> {
 	await waitForQuiescence(componentId, config);
 	console.log("[ui5.universal] quiescent, mounting");
 
+	let excluded = 0;
 	if (hydrating) {
+		excluded = applyExclusions(host, tagged, config);
 		decloak(host);
 		const restoreViews = shadowXmlViewPreserve();
 		forge(host, container);
@@ -240,7 +285,15 @@ async function hydrateHost(host: HTMLElement): Promise<void> {
 	emitReport(
 		host,
 		tagged,
-		{ mode: hydrating ? "hydrate" : "csr", adopted: 0, total: 0, lost: [], componentId, containerId },
+		{
+			mode: hydrating ? "hydrate" : "csr",
+			adopted: 0,
+			total: 0,
+			lost: [],
+			excluded,
+			componentId,
+			containerId,
+		},
 		component,
 		config,
 	);

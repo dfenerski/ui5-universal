@@ -15,6 +15,7 @@ function arg(name: string, fallback?: string): string | undefined {
 
 const dir = arg('dir');
 const page = arg('page', 'index.ssr.html') as string;
+const hash = arg('hash');
 const expectHydrated = process.argv.includes('--expect-hydrated');
 
 if (!dir) {
@@ -22,11 +23,15 @@ if (!dir) {
     process.exit(2);
 }
 
-console.log(`→ verifying ${dir}/${page} …`);
-const { ok, report, problems } = await verify({ dir, page, expectHydrated });
+console.log(`→ verifying ${dir}/${page}${hash ?? ''} …`);
+const { ok, report, problems } = await verify({ dir, page, hash, expectHydrated });
 
 if (report) {
-    console.log(`  mode: ${report.mode}, adoption: ${report.adopted}/${report.total}`);
+    const excluded = (report as { excluded?: number }).excluded;
+    console.log(
+        `  mode: ${report.mode}, adoption: ${report.adopted}/${report.total}` +
+            (excluded ? `, excluded: ${excluded}` : ''),
+    );
     if (report.lost.length) console.log(`  lost: ${report.lost.join(', ')}`);
 }
 problems.forEach((p) => console.error(`✗ ${p}`));

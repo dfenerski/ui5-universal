@@ -27,14 +27,37 @@ export interface BuildOptions {
     template: string;
     snapshot: string;
     modelsJson?: string | null;
+    /** Libraries whose theme CSS is linked in <head> (styled first paint). */
+    cssLibs?: string[];
+}
+
+/**
+ * Derives theme CSS links from the bootstrap script tag so the SSR markup
+ * paints styled long before the framework arrives. Without this, LCP is
+ * dominated by the late styled repaint once the framework loads its CSS.
+ */
+function themeCssLinks(template: string, cssLibs: string[]): string {
+    const src = template.match(/id="sap-ui-bootstrap"[^>]*\bsrc="([^"]+)\/sap-ui-core\.js"/s)?.[1];
+    const theme = template.match(/data-sap-ui-theme="([^"]+)"/)?.[1];
+    if (!src || !theme) return '';
+    return cssLibs
+        .map(
+            (lib) =>
+                `<link rel="stylesheet" id="sap-ui-theme-${lib}" href="${src}/${lib.replace(/\./g, '/')}/themes/${theme}/library.css">`,
+        )
+        .join('\n');
 }
 
 /** Splices a cleaned snapshot (and optional model data) into a pristine template. */
-export function buildHydratedHtml({ template, snapshot, modelsJson }: BuildOptions): string {
+export function buildHydratedHtml({ template, snapshot, modelsJson, cssLibs }: BuildOptions): string {
     if (!template.includes(SSR_MARKER)) {
         throw new Error(`template does not contain the ${SSR_MARKER} marker`);
     }
     let html = template.replace(SSR_MARKER, cleanSnapshot(snapshot));
+    const links = themeCssLinks(template, cssLibs ?? ['sap.ui.core', 'sap.m']);
+    if (links) {
+        html = html.replace('<script', `${links}\n<script`);
+    }
     if (modelsJson && modelsJson.trim() && modelsJson.trim() !== '{}') {
         html = html.replace(
             '</body>',

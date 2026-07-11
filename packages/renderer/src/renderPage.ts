@@ -20,6 +20,13 @@ export interface RenderPageOptions {
     origin?: string;
     /** Page path, e.g. "index.html". */
     page: string;
+    /**
+     * Hash fragment appended when loading the page, e.g. "#/employee/2" —
+     * the snapshot then captures that route's state. Note: hash-based
+     * routes never reach the server, so per-route snapshots must be
+     * selected by another key (file name, path, query) at serving time.
+     */
+    hash?: string;
     viewport?: { width: number; height: number; devicePixelRatio?: number };
     userAgent?: string;
     timeoutMs?: number;
@@ -90,7 +97,7 @@ export async function renderPage(options: RenderPageOptions): Promise<RenderPage
     };
 
     try {
-        await page.goto(`${origin}/${options.page}`);
+        await page.goto(`${origin}/${options.page}${options.hash ?? ''}`);
 
         const deadline = Date.now() + timeoutMs;
         let settled = false;

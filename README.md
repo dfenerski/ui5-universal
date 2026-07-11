@@ -19,7 +19,42 @@ content is reconciled in place, and interactions run against adopted nodes.
 | `packages/tooling` (`ui5-tooling-ssr`)            | UI5 tooling extension: build task (emits `*.ssr.html` into the build output) + dev-server middleware (renders `*.ssr.html` on the fly against the live dev server). |
 | `packages/server` (`@ui5-universal/server`)       | Per-request SSR: bounded-concurrency render queue, keyed TTL cache, express-compatible handler, demo CLI. |
 | `packages/verifier` (`@ui5-universal/verifier`)   | CI guardrail: asserts the node-identity oracle report (`adoption N/N`) with exit codes. |
-| `examples/masterdetail`                           | Yeoman-style TypeScript app (SplitApp master-detail) consuming all of the above. |
+| `packages/bench` (`@ui5-universal/bench`)         | Lab measurement: FCP/LCP/settled for CSR vs SSR under Slow-4G/4×-CPU throttling in real Chromium (`npx playwright install chromium` once). |
+| `examples/masterdetail`                           | Yeoman-style TypeScript app (SplitApp master-detail, routes, hostile-control census) consuming all of the above. |
+
+## Measured payoff
+
+Real Chromium, Lighthouse-style throttling (Slow 4G, 4× CPU), cold cache,
+medians of 5 (`npm run bench`):
+
+| page                  | FCP    | LCP    | interactive (settled) |
+| --------------------- | ------ | ------ | --------------------- |
+| `index.html` (CSR)    | 11.2 s | 11.2 s | 11.1 s                |
+| `index.ssr.html`      | **2.0 s** | **2.0 s** | 11.5 s          |
+
+**5.7× faster first/largest contentful paint**; hydration completes ~0.4 s
+after the CSR baseline would have — the SSR page shows a styled, populated
+UI 9 seconds earlier at near-zero interactivity cost. (The renderer injects
+theme CSS links into the page head — without them, LCP is dominated by the
+late styled repaint.)
+
+Census insight worth knowing: LCP attribution caught our excluded
+`core.HTML` island being re-inserted at hydration time — if an *excluded*
+control is the page's LCP element, the LCP win evaporates. Keep excluded
+islands visually small.
+
+## Hostile-control census (in the example)
+
+- `sap.m.OverflowToolbar` (measures in onAfterRendering): **adopts**.
+- growing `sap.m.List`: items adopt; GrowingEnablement's lazily-created
+  trigger infrastructure re-renders — excluded via
+  `"excludeSelectors": [".sapMGrowingListTrigger"]`.
+- `sap.ui.core.HTML`: excluded by type (`"exclude": ["sap.ui.core.HTML"]`);
+  its subtree renders fresh, safely.
+- Deep links: one snapshot per hash route
+  (`pages: [{ page, out, hash: "#/employee/2" }]` in the SSR task config);
+  hash fragments never reach a server, so per-route snapshots are selected
+  by filename/path at serving time.
 
 ## Quickstart
 

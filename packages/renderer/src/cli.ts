@@ -17,12 +17,14 @@ function arg(name: string, fallback?: string): string {
 
 const dir = arg('dir');
 const page = arg('page', 'index.html');
+const hash = arg('hash', '');
 const out = arg('out', page.replace(/\.html$/, '.ssr.html'));
 
-console.log(`→ rendering ${dir}/${page} …`);
+console.log(`→ rendering ${dir}/${page}${hash} …`);
 const html = await renderHydrated({
     dir,
     page,
+    hash: hash || undefined,
     onConsole: (line) => process.env.DEBUG && console.log(`[vdom] ${line}`),
 });
 await writeFile(join(dir, out), html, 'utf8');

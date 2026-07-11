@@ -1,0 +1,36 @@
+name: e2e
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  hydration:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # UI5 runtime lines the hydration mechanism is asserted against.
+        # The verifier is the internals-drift canary: if a framework change
+        # breaks adoption, this matrix goes red before production does.
+        ui5: ["1.120", "1.148"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Pin UI5 runtime line ${{ matrix.ui5 }}
+        run: sed -i 's|sdk.openui5.org/1\.[0-9]*/|sdk.openui5.org/${{ matrix.ui5 }}/|' examples/masterdetail/webapp/index.html
+      - name: Build packages
+        run: npm run build:packages
+      - name: Build example (runs the SSR task)
+        run: npm run build:example
+      - name: Verify hydration (default route)
+        run: node packages/verifier/lib/cli.js --dir examples/masterdetail/dist --page index.ssr.html --expect-hydrated
+      - name: Verify hydration (deep link)
+        run: node packages/verifier/lib/cli.js --dir examples/masterdetail/dist --page employee-2.ssr.html --hash '#/employee/2' --expect-hydrated
+      - name: Verify CSR fallback
+        run: node packages/verifier/lib/cli.js --dir examples/masterdetail/dist --page index.html
