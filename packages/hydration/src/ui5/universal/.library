@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<library xmlns="http://www.sap.com/sap.ui.library.xsd">
+    <name>ui5.universal</name>
+    <vendor>ui5-universal</vendor>
+    <copyright>ui5-universal contributors</copyright>
+    <version>0.1.0</version>
+    <documentation>Universal (SSR + hydration) rendering runtime for OpenUI5</documentation>
+    <dependencies>
+        <dependency>
+            <libraryName>sap.ui.core</libraryName>
+        </dependency>
+    </dependencies>
+</library>

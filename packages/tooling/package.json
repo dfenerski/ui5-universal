@@ -1,0 +1,17 @@
+{
+    "name": "ui5-tooling-ssr",
+    "version": "0.1.0",
+    "description": "UI5 tooling extension: SSR snapshot build task + dev-server middleware",
+    "type": "module",
+    "main": "lib/task.js",
+    "scripts": {
+        "build": "tsc -p tsconfig.json"
+    },
+    "dependencies": {
+        "@ui5-universal/renderer": "0.1.0"
+    },
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "typescript": "^5.5.0"
+    }
+}

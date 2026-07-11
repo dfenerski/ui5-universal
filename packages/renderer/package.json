@@ -1,0 +1,24 @@
+{
+    "name": "@ui5-universal/renderer",
+    "version": "0.1.0",
+    "description": "OpenUI5 SSR snapshot engine on happy-dom",
+    "type": "module",
+    "main": "lib/index.js",
+    "types": "lib/index.d.ts",
+    "exports": {
+        ".": "./lib/index.js"
+    },
+    "bin": {
+        "ui5-universal-render": "lib/cli.js"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.json"
+    },
+    "dependencies": {
+        "happy-dom": "^19.0.2"
+    },
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "typescript": "^5.5.0"
+    }
+}

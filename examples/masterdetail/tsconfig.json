@@ -1,0 +1,19 @@
+{
+    "compilerOptions": {
+        "module": "ES2022",
+        "moduleResolution": "node",
+        "target": "ES2022",
+        "lib": ["ES2022", "DOM"],
+        "types": ["@openui5/types"],
+        "baseUrl": "./webapp",
+        "paths": {
+            "ui5/universal/example/masterdetail/*": ["./*"],
+            "ui5/universal/*": ["../../../packages/hydration/src/ui5/universal/*"]
+        },
+        "strict": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true
+    },
+    "include": ["webapp/**/*"]
+}

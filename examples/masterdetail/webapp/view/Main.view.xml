@@ -1,0 +1,40 @@
+<mvc:View
+	controllerName="ui5.universal.example.masterdetail.controller.Main"
+	displayBlock="true"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc">
+
+	<SplitApp id="splitApp">
+		<masterPages>
+			<Page id="masterPage" title="Employees">
+				<content>
+					<List
+						id="masterList"
+						items="{path: 'data>/employees', key: 'name'}"
+						mode="SingleSelectMaster"
+						selectionChange=".onSelectEmployee">
+						<items>
+							<StandardListItem
+								id="employeeItem"
+								title="{data>name}"
+								description="{data>role}"
+								type="Active" />
+						</items>
+					</List>
+				</content>
+			</Page>
+		</masterPages>
+		<detailPages>
+			<Page id="detailPage" title="Employee Detail">
+				<content>
+					<VBox id="detailBox" class="sapUiMediumMargin">
+						<Title id="detailName" text="{data>name}" level="H2" />
+						<Text id="detailRole" text="{data>role}" />
+						<Text id="detailBio" text="{data>bio}" class="sapUiSmallMarginTop" />
+					</VBox>
+				</content>
+			</Page>
+		</detailPages>
+	</SplitApp>
+
+</mvc:View>

@@ -1,0 +1,21 @@
+{
+    "name": "@ui5-universal/server",
+    "version": "0.1.0",
+    "description": "Per-request SSR for OpenUI5: render pool, cache, http handler",
+    "type": "module",
+    "main": "lib/index.js",
+    "types": "lib/index.d.ts",
+    "exports": {
+        ".": "./lib/index.js"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.json"
+    },
+    "dependencies": {
+        "@ui5-universal/renderer": "0.1.0"
+    },
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "typescript": "^5.5.0"
+    }
+}

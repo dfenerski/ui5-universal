@@ -1,0 +1,15 @@
+specVersion: "4.0"
+kind: extension
+type: task
+metadata:
+  name: ui5-tooling-ssr-task
+task:
+  path: lib/task.js
+---
+specVersion: "4.0"
+kind: extension
+type: server-middleware
+metadata:
+  name: ui5-tooling-ssr-middleware
+middleware:
+  path: lib/middleware.js

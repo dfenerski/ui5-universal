@@ -1,0 +1,21 @@
+{
+    "name": "ui5-universal-example-masterdetail",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Master-detail example app consuming @ui5-universal/hydration",
+    "scripts": {
+        "build": "ui5 build --clean-dest --include-dependency ui5.universal",
+        "start": "ui5 serve --port 8080 -o index.html",
+        "ts-typecheck": "tsc --noEmit"
+    },
+    "dependencies": {
+        "@ui5-universal/hydration": "0.1.0",
+        "ui5-tooling-ssr": "0.1.0"
+    },
+    "devDependencies": {
+        "@openui5/types": "^1.120.0",
+        "@ui5/cli": "^4.0.0",
+        "typescript": "^5.5.0",
+        "ui5-tooling-transpile": "^3.6.0"
+    }
+}
