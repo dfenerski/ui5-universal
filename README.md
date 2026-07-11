@@ -5,7 +5,7 @@ patches. Stock OpenUI5 adopts server-rendered DOM through its own reconciler
 (`sap/ui/core/Patcher`) when the first render is entered at the framework's
 *re-render* state instead of its *initial* state.
 
-Verified against OpenUI5 1.120 (headless and in real Chrome): full
+Verified against OpenUI5 1.148 (latest LTS; originally derived and equally verified on 1.120), headless and in real Chrome: full
 master-detail component tree — Component, XMLViews, router target, SplitApp,
 bound List — adopts **48/48 nodes with DOM identity preserved**, stale server
 content is reconciled in place, and interactions run against adopted nodes.

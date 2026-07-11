@@ -4,7 +4,7 @@
  * application HTML stays 100% pristine. Both are no-ops on spec-compliant
  * DOM implementations.
  *
- * Gaps found empirically while booting OpenUI5 1.120 inside happy-dom v19:
+ * Gaps found empirically while booting OpenUI5 1.120–1.148 inside happy-dom v19:
  *  1. `Node.prototype.lookupNamespaceURI` is missing — used by UI5's
  *     XMLTemplateProcessor on XML view documents.
  *  2. The XML parser does not derive namespaceURI/localName/prefix from

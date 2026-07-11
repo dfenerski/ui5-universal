@@ -1,8 +1,8 @@
 import Component from "sap/ui/core/Component";
 import ComponentContainer from "sap/ui/core/ComponentContainer";
 import Core from "sap/ui/core/Core";
-import Element from "sap/ui/core/Element";
-import UIArea from "sap/ui/core/UIArea";
+import ElementRegistry from "sap/ui/core/ElementRegistry";
+import UIAreaRegistry from "sap/ui/core/UIAreaRegistry";
 import View from "sap/ui/core/mvc/View";
 
 /**
@@ -23,7 +23,7 @@ import View from "sap/ui/core/mvc/View";
  * degrades to plain component placement (CSR) — the same page is used for
  * server-side rendering and as the no-SSR fallback.
  *
- * Mechanism (empirically verified against OpenUI5 1.120, see repo README):
+ * Mechanism (empirically verified against OpenUI5 1.120 and 1.148, see repo README):
  * hydration enters the framework's own re-render state. `renderControl`
  * picks the DOM-based (Patcher) interface whenever the renderer has
  * `apiVersion >= 2` and `getDomRef()` — a plain `document.getElementById` —
@@ -98,15 +98,14 @@ function tagSnapshotNodes(host: HTMLElement): Map<string, HTMLElement> {
  * waiting here is free.
  */
 async function waitForQuiescence(componentId: string, config: HydrationConfig): Promise<void> {
-	const registry = (Element as any).registry;
 	const deadline = Date.now() + config.timeoutMs;
 	let lastSize = -1;
 	let stable = 0;
 	for (;;) {
 		const waitedForPresent = config.waitFor.every(
-			(suffix) => !!registry.get(`${componentId}---${suffix}`),
+			(suffix) => !!ElementRegistry.get(`${componentId}---${suffix}`),
 		);
-		const size = registry.size as number;
+		const size = ElementRegistry.size;
 		stable = size === lastSize ? stable + 1 : 0;
 		lastSize = size;
 		if (waitedForPresent && stable >= config.stableTicks) return;
@@ -132,7 +131,7 @@ function decloak(host: HTMLElement): void {
  * afterwards. Safe for views that do not embed raw HTML.
  */
 function shadowXmlViewPreserve(): () => void {
-	const views = (Element as any).registry.filter((e: any) =>
+	const views = ElementRegistry.filter((e: any) =>
 		e.isA("sap.ui.core.mvc.XMLView"),
 	) as any[];
 	views.forEach((view) => {
@@ -151,8 +150,11 @@ function shadowXmlViewPreserve(): () => void {
  * `UIArea.rerenderControl` renders it in place via the Patcher.
  */
 function forge(host: HTMLElement, container: ComponentContainer): void {
+	// Core.createUIArea is deprecated without a 1.x replacement for creating
+	// a UIArea on an arbitrary DOM node; revisit for 2.x (candidates:
+	// RenderManager.renderAndFlush, added in 1.147).
 	Core.createUIArea(host.id);
-	const uiArea = (UIArea as any).registry.get(host.id);
+	const uiArea = UIAreaRegistry.get(host.id) as any;
 	uiArea.addAggregation("content", container, /* suppressInvalidate */ true);
 	(container as any).bOutput = true;
 	container.invalidate();
